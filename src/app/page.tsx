@@ -1,5 +1,4 @@
 import { HeroSection } from "@/components/hero/HeroSection";
-import { DrawingCanvas } from "@/components/canvas/DrawingCanvas";
 import { SkillsMarquee } from "@/components/sections/SkillsMarquee";
 import { WhatIDoSection } from "@/components/sections/WhatIDoSection";
 import { SelectedProjectsSection } from "@/components/projects/SelectedProjectsSection";
@@ -13,7 +12,6 @@ export default function HomePage() {
     <>
       <div id="home" className="scroll-mt-24">
         <HeroSection />
-        <DrawingCanvas />
         <SkillsMarquee />
         <WhatIDoSection />
       </div>

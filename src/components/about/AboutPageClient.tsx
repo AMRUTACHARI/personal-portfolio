@@ -2,10 +2,8 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "motion/react";
 import {
-  ArrowRight,
   Download,
   Github,
   GraduationCap,
@@ -17,13 +15,9 @@ import {
 import { profileConfig } from "@/data/profile";
 import { BrandLogoMark } from "@/components/ui/BrandLogoMark";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { cn } from "@/lib/utils";
 
 export function AboutPageClient({ embedded = false }: { embedded?: boolean }) {
-  const [activeProcessIdx, setActiveProcessIdx] = useState(0);
   const [resumeNotice, setResumeNotice] = useState(false);
-
-  const activeProcess = profileConfig.process[activeProcessIdx];
 
   return (
     <div
@@ -271,74 +265,6 @@ export function AboutPageClient({ embedded = false }: { embedded?: boolean }) {
             </motion.div>
           ))}
         </div>
-      </section>
-
-      {/* Interactive 6-Step Development Process */}
-      <section className="mt-24">
-        <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--accent-orange)]">
-              Interactive Process
-            </span>
-            <h2 className="mt-2 text-section font-editorial font-semibold text-[var(--text-primary)]">
-              Discover → Deploy
-            </h2>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-orange)] hover:underline"
-          >
-            <span>Collaborate with me</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {profileConfig.process.map((step, idx) => {
-            const active = idx === activeProcessIdx;
-            return (
-              <button
-                key={step.step}
-                type="button"
-                onClick={() => setActiveProcessIdx(idx)}
-                className={cn(
-                  "rounded-2xl border p-4 text-left transition-all",
-                  active
-                    ? "border-[#141819] bg-[var(--accent-orange)] text-[#141819] shadow-sticker"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:border-[var(--accent-orange)]"
-                )}
-              >
-                <span className="font-mono text-xs font-bold opacity-75">{step.step}</span>
-                <p className="mt-1 font-editorial text-xl font-semibold">{step.title}</p>
-              </button>
-            );
-          })}
-        </div>
-
-        <motion.div
-          key={activeProcess.step}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25 }}
-          className="mt-5 flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 sm:flex-row sm:items-center sm:p-8"
-        >
-          <div className="max-w-2xl">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-orange)]">
-              Phase {activeProcess.step} — {activeProcess.title}
-            </span>
-            <p className="mt-2 text-base leading-relaxed text-[var(--text-secondary)]">
-              {activeProcess.description}
-            </p>
-          </div>
-          <div className="shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-secondary)]">
-              Key Output
-            </p>
-            <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
-              {activeProcess.deliverable}
-            </p>
-          </div>
-        </motion.div>
       </section>
     </div>
   );
