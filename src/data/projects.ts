@@ -15,7 +15,7 @@ export const projectsData: ProjectCaseStudy[] = [
     name: "ATMOS AI",
     tagline: "AI-Powered Weather Intelligence Platform",
     category: "AI & Meteorological Platform",
-    status: "Deployed Prototype",
+    status: "Deployed Live",
     hasAuthenticScreenshots: true,
     year: "2025",
     role: "Full-Stack Developer & UI/UX Designer",
@@ -24,7 +24,7 @@ export const projectsData: ProjectCaseStudy[] = [
       bgSecondary: "#BFD9F5",
       accent: "#3B82F6",
       darkSurface: false,
-      urlLabel: "atmos-ai / dashboard",
+      urlLabel: "atmos-ai-india.vercel.app",
     },
     shortDescription:
       "An intelligent weather forecasting platform that combines real-time atmospheric data, machine learning and geographical visualization to provide meaningful weather insights.",
@@ -39,7 +39,7 @@ export const projectsData: ProjectCaseStudy[] = [
       "Python ML",
     ],
     githubUrl: null,
-    liveDemoUrl: null,
+    liveDemoUrl: "https://atmos-ai-india.vercel.app/",
     screenshots: {
       cover: "/projects/atmos-ai/cover.webp",
       desktop: "/projects/atmos-ai/dashboard.webp",
@@ -259,7 +259,7 @@ export const projectsData: ProjectCaseStudy[] = [
       "Exporting lightweight inference math to Node makes deployment dramatically simpler.",
     ],
     futureImprovements: [
-      "Publish a public GitHub repository and live Vercel URL for ATMOS AI.",
+      "Publish a public GitHub repository for ATMOS AI.",
       "Add optional cloud account sync for multi-device saved places.",
     ],
   },
@@ -735,7 +735,7 @@ export const projectsData: ProjectCaseStudy[] = [
       },
     ],
     githubUrl: null,
-    liveDemoUrl: null,
+    liveDemoUrl: "https://atmos-ai-india.vercel.app/",
     screenshots: {
       gallery: [],
     },
