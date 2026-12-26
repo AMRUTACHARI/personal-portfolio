@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
 import type { ProjectCaseStudy } from "@/types/portfolio";
 import { ProjectCover } from "@/components/projects/ProjectCover";
@@ -11,6 +12,21 @@ import {
   DevelopmentStatus,
 } from "@/components/projects/DevelopmentStatus";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+
+const LazyProjectInteractiveDemo = dynamic(
+  () =>
+    import("@/components/projects/ProjectInteractiveDemos").then(
+      (m) => m.ProjectInteractiveDemo
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mt-5 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/50 p-4 font-mono text-xs text-[var(--text-secondary)]">
+        Loading interactive simulation...
+      </div>
+    ),
+  }
+);
 
 interface ProjectCardProps {
   project: ProjectCaseStudy;
@@ -26,6 +42,29 @@ export function ProjectCard({
   onInspectImage,
 }: ProjectCardProps) {
   const href = `/work/${project.slug}`;
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [shouldLoadDemo, setShouldLoadDemo] = useState(false);
+
+  // Lazy-mount interactive simulation once card enters or nears viewport
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || shouldLoadDemo) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoadDemo(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadDemo(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "240px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shouldLoadDemo]);
 
   const handleOpen = (e: React.MouseEvent) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -37,8 +76,11 @@ export function ProjectCard({
   };
 
   return (
-    <article className="group/card relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-[0_24px_60px_-20px_rgba(20,24,25,0.12)] transition-all duration-500 hover:border-[var(--accent-orange)]/70 hover:shadow-[0_32px_80px_-20px_rgba(20,24,25,0.18)] sm:rounded-[32px] sm:p-6">
-      {/* ~70% Dedicated Visual Showcase Area */}
+    <article
+      ref={cardRef}
+      className="group/card relative overflow-hidden rounded-[28px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-[0_24px_60px_-20px_rgba(20,24,25,0.12)] transition-all duration-500 hover:border-[var(--accent-orange)]/70 hover:shadow-[0_32px_80px_-20px_rgba(20,24,25,0.18)] sm:rounded-[32px] sm:p-6"
+    >
+      {/* Dedicated Visual Showcase Area */}
       <Link
         href={href}
         onClick={handleOpen}
@@ -54,7 +96,10 @@ export function ProjectCard({
         />
       </Link>
 
-      {/* ~30% Minimal Editorial Info & Independent Action Buttons */}
+      {/* Playable Interactive Simulation (Lazy-Loaded) */}
+      {shouldLoadDemo && <LazyProjectInteractiveDemo slug={project.slug} />}
+
+      {/* Minimal Editorial Info & Independent Action Buttons */}
       <div className="mt-5 flex flex-col justify-between gap-6 px-2 pb-2 pt-1 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
@@ -82,7 +127,7 @@ export function ProjectCard({
             {project.shortDescription}
           </p>
 
-          {/* Technology Stack (labelled Proposed for AgentOS) */}
+          {/* Technology Stack */}
           <div className="mt-4 flex flex-wrap items-center gap-1.5">
             {project.isConcept && (
               <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#507A60]">
@@ -100,7 +145,7 @@ export function ProjectCard({
           </div>
         </div>
 
-        {/* Independent Action Buttons: [View Project ↗] [GitHub ↗] [Live Demo ↗ / Coming Soon] */}
+        {/* Independent Action Buttons */}
         <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border-subtle)] pt-4 lg:shrink-0 lg:justify-end lg:border-t-0 lg:pt-0">
           <Link href={href} onClick={handleOpen} tabIndex={-1}>
             <ViewProjectButton label="View Project" hoverLabel="Case Study" />

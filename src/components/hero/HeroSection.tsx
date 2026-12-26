@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowDownRight, Layers } from "lucide-react";
 import { profileConfig } from "@/data/profile";
@@ -9,6 +11,8 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useAtmosphere } from "@/components/providers/AtmosphereProvider";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const MODE_LABELS = {
   editorial: "Waves",
   blueprint: "Orbits",
@@ -16,6 +20,7 @@ const MODE_LABELS = {
 } as const;
 
 export function HeroSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [wordIndex, setWordIndex] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
   const { mode, cycleMode } = useAtmosphere();
@@ -29,10 +34,48 @@ export function HeroSection() {
     return () => window.clearInterval(interval);
   }, [reducedMotion, words.length]);
 
+  useEffect(() => {
+    if (reducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tokens = gsap.utils.toArray<HTMLElement>("[data-hero-token]");
+      const offsets = [
+        { x: -18, y: 34, rotate: -6 },
+        { x: -8, y: 48, rotate: -3 },
+        { x: 10, y: 42, rotate: 4 },
+        { x: 16, y: 58, rotate: 7 },
+        { x: -12, y: 66, rotate: -5 },
+        { x: 18, y: 74, rotate: 6 },
+      ];
+
+      tokens.forEach((token, idx) => {
+        const cfg = offsets[idx % offsets.length];
+        gsap.to(token, {
+          x: cfg.x,
+          y: cfg.y,
+          rotate: cfg.rotate,
+          opacity: 0.18,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom 28%",
+            scrub: 0.7,
+          },
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [reducedMotion]);
+
   const current = words[wordIndex];
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pb-10 pt-28 sm:px-8 sm:pb-14 sm:pt-36">
+    <section
+      ref={sectionRef}
+      className="relative mx-auto max-w-6xl px-4 pb-10 pt-28 sm:px-8 sm:pb-14 sm:pt-36"
+    >
       {/* Subtle decorative Swiss coordinate cue */}
       <motion.div
         initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -86,10 +129,15 @@ export function HeroSection() {
 
         <h1 className="text-hero font-editorial font-semibold text-[var(--text-primary)]">
           <span className="inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-2 sm:gap-x-4">
-            <CharacterReveal text="I" delay={0.05} />
+            <span data-hero-token className="inline-block will-change-transform">
+              <CharacterReveal text="I" delay={0.05} />
+            </span>
 
             {/* Fixed-width sticker slot prevents any horizontal layout shift */}
-            <span className="relative inline-flex min-w-[4.7ch] items-center justify-center align-middle sm:min-w-[5.1ch]">
+            <span
+              data-hero-token
+              className="relative inline-flex min-w-[4.7ch] items-center justify-center align-middle will-change-transform sm:min-w-[5.1ch]"
+            >
               <AnimatePresence mode="wait">
                 <motion.span
                   key={current.word}
@@ -132,11 +180,21 @@ export function HeroSection() {
               </AnimatePresence>
             </span>
 
-            <CharacterReveal text="Digital" delay={0.14} />
+            <span data-hero-token className="inline-block will-change-transform">
+              <CharacterReveal text="Digital" delay={0.14} />
+            </span>
           </span>
           <br className="hidden sm:block" />
-          <span className="mt-1 inline-block sm:mt-2">
-            <CharacterReveal text="Experiences That Matter." delay={0.26} />
+          <span className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-3 sm:mt-2 sm:gap-x-4">
+            <span data-hero-token className="inline-block will-change-transform">
+              <CharacterReveal text="Experiences" delay={0.24} />
+            </span>
+            <span data-hero-token className="inline-block will-change-transform">
+              <CharacterReveal text="That" delay={0.3} />
+            </span>
+            <span data-hero-token className="inline-block will-change-transform">
+              <CharacterReveal text="Matter." delay={0.34} />
+            </span>
           </span>
         </h1>
 

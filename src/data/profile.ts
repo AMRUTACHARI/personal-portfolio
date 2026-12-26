@@ -16,7 +16,7 @@ export const profileConfig: ProfileConfig = {
   availability: "Open to internships and opportunities",
   isAvailable: true,
   email: "amrutachari11112086@gmail.com",
-  githubUsername: process.env.NEXT_PUBLIC_GITHUB_USERNAME || "",
+  githubUsername: process.env.NEXT_PUBLIC_GITHUB_USERNAME || "AMRUTACHARI",
   // Replace null with "/images/avatar.webp" or "/images/portrait.webp" once added to public/images/
   avatarImage: null,
   portraitImage: "/images/portrait.webp",
@@ -69,14 +69,14 @@ export const profileConfig: ProfileConfig = {
       label: "GitHub",
       // Update with your exact GitHub profile URL and set configured: true
       href: "https://github.com/AMRUTACHARI/",
-      handle: "@amrutachari (configure in profile.ts)",
+      handle: "@AMRUTACHARI",
       configured: true,
     },
     linkedin: {
       label: "LinkedIn",
       // Update with your exact LinkedIn profile URL and set configured: true
       href: "https://www.linkedin.com/in/amrut-achari-7353ab377/",
-      handle: "Amrut Achari (configure in profile.ts)",
+      handle: "Amrut Achari",
       configured: true,
     },
     email: {

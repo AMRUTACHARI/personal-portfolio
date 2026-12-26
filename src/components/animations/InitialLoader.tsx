@@ -24,9 +24,9 @@ const GLYPHS: Record<string, string[]> = {
 
 const ARROW_MAP = ["00100", "00010", "11111", "00010", "00100"];
 
-// Tracks whether the current SPA session has already completed the intro loader.
-// Resets cleanly on every fresh page load/refresh so the loading screen always renders first.
+// Tracks whether the current session has already completed the intro loader.
 let hasCompletedSpaIntro = false;
+const INTRO_SESSION_KEY = "amrut-intro-seen-v1";
 
 function MiniHandwrittenA({ className }: { className?: string }) {
   return (
@@ -77,6 +77,11 @@ export function InitialLoader() {
     if (completingRef.current) return;
     completingRef.current = true;
     hasCompletedSpaIntro = true;
+    try {
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
     window.setTimeout(() => {
       document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
@@ -85,13 +90,38 @@ export function InitialLoader() {
     }, 340);
   }, []);
 
+  const skipIntroImmediately = useCallback(() => {
+    if (completingRef.current) return;
+    completingRef.current = true;
+    hasCompletedSpaIntro = true;
+    try {
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, "1");
+    } catch {
+      // Ignore storage errors
+    }
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    window.scrollTo(0, 0);
+    setPercent(100);
+    setShow(false);
+  }, []);
+
   const triggerAutoComplete = useCallback(() => {
     targetRef.current = 100;
   }, []);
 
   useEffect(() => {
-    if (reducedMotion && show) {
+    if (!show) return;
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(INTRO_SESSION_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+    if (reducedMotion || seen) {
       hasCompletedSpaIntro = true;
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
       setShow(false);
     }
   }, [reducedMotion, show]);
@@ -172,6 +202,9 @@ export function InitialLoader() {
       } else if (e.key === "Enter") {
         e.preventDefault();
         targetRef.current = 100;
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        skipIntroImmediately();
       }
     };
 
@@ -191,7 +224,7 @@ export function InitialLoader() {
       window.removeEventListener("touchend", onTouchEnd, { capture: true });
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [show, reducedMotion, finishAndExit]);
+  }, [show, reducedMotion, finishAndExit, skipIntroImmediately]);
 
   const formatted = `${String(percent).padStart(3, "0")}%`;
   const pulseCol = Math.floor(percent / 12) % 5;
@@ -254,7 +287,16 @@ export function InitialLoader() {
               </button>
             </div>
 
-            <span className="hidden sm:inline">Frontend &amp; Creative Tech</span>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:inline">Frontend &amp; Creative Tech</span>
+              <button
+                type="button"
+                onClick={skipIntroImmediately}
+                className="inline-flex touch-manipulation items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)]"
+              >
+                Skip intro
+              </button>
+            </div>
           </div>
 
           {/* Center Matrix Stage: Arrow Left + 'A' Matrix Readout Right */}

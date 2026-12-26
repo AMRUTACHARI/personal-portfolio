@@ -274,7 +274,7 @@ export function EditorialFooter() {
         {/* Bottom Copyright Row */}
         <div className="flex flex-col items-start justify-between gap-3 pt-4 text-xs text-[var(--text-secondary)] sm:flex-row sm:items-center">
           <p>Designed and developed by Amrut Achari.</p>
-          <p className="font-mono">&copy; {currentYear} Amrut Achari. Built with crativity</p>
+          <p className="font-mono">&copy; {currentYear} Amrut Achari. Built with creativity.</p>
 
         </div>
       </div>

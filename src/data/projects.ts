@@ -735,7 +735,7 @@ export const projectsData: ProjectCaseStudy[] = [
       },
     ],
     githubUrl: null,
-    liveDemoUrl: "https://atmos-ai-india.vercel.app/",
+    liveDemoUrl: null,
     screenshots: {
       gallery: [],
     },

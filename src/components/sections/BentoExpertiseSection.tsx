@@ -3,37 +3,24 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
+  ArrowUpRight,
   BookOpen,
-  Code2,
-  Cpu,
   GitBranch,
   Github,
   Globe2,
   GraduationCap,
   Layers,
   MapPin,
-  Server,
-  Wrench,
 } from "lucide-react";
 import { profileConfig } from "@/data/profile";
-import { bentoTechGroups } from "@/data/skills";
 import { formatIndiaTime } from "@/lib/utils";
 import { usePrefersReducedMotion } from "@/hooks/useMediaQuery";
-
-interface GitHubSummary {
-  configured: boolean;
-  username?: string;
-  publicRepos?: number;
-  followers?: number;
-  recentEvents?: number;
-  profileUrl?: string;
-  error?: string;
-}
+import type { GitHubApiResponse } from "@/app/api/github/route";
 
 export function BentoExpertiseSection() {
   const reducedMotion = usePrefersReducedMotion();
   const [indiaTime, setIndiaTime] = useState("--:-- IST");
-  const [githubData, setGithubData] = useState<GitHubSummary | null>(null);
+  const [githubData, setGithubData] = useState<GitHubApiResponse | null>(null);
 
   useEffect(() => {
     const updateClock = () => setIndiaTime(`${formatIndiaTime()} IST`);
@@ -43,24 +30,20 @@ export function BentoExpertiseSection() {
   }, []);
 
   useEffect(() => {
-    const username = profileConfig.githubUsername.trim();
-    if (!username) {
-      setGithubData({ configured: false });
-      return;
-    }
-
+    const username = (profileConfig.githubUsername || "AMRUTACHARI").trim();
     let cancelled = false;
+
     fetch(`/api/github?username=${encodeURIComponent(username)}`)
       .then((res) => res.json())
-      .then((data: GitHubSummary) => {
+      .then((data: GitHubApiResponse) => {
         if (!cancelled) setGithubData(data);
       })
       .catch(() => {
         if (!cancelled) {
           setGithubData({
-            configured: true,
+            available: false,
             username,
-            error: "Unable to load GitHub API right now.",
+            profileUrl: profileConfig.socials.github.href,
           });
         }
       });
@@ -89,135 +72,138 @@ export function BentoExpertiseSection() {
           Expertise &amp; Background
         </span>
         <h2 className="text-section font-editorial font-semibold text-[var(--text-primary)]">
-          Tools, foundations, and workflow.
+          Foundations, activity, and workflow.
         </h2>
       </div>
 
-      {/* Asymmetric Bento Grid (10 distinct cards) */}
+      {/* Focused Bento Grid (no duplicate skill lists) */}
       <div className="grid gap-4 md:grid-cols-12">
-        {/* 1. Frontend Technologies */}
+        {/* 1. GitHub Activity */}
         <motion.div
-          {...cardMotion(0.02)}
-          className="group rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-6"
+          {...cardMotion(0.04)}
+          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-7"
         >
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-orange)]">
-                <Code2 className="h-4 w-4" />
-              </span>
-              <h3 className="font-editorial text-xl font-semibold">Frontend Technologies</h3>
-            </div>
-            <span className="font-mono text-xs text-[var(--text-secondary)]">UI &amp; Motion</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {bentoTechGroups.frontend.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1 font-mono text-xs text-[var(--text-primary)] transition-transform duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* 2. Backend Technologies */}
-        <motion.div
-          {...cardMotion(0.06)}
-          className="group rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-6"
-        >
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
-                <Server className="h-4 w-4" />
+                <Github className="h-4 w-4" />
               </span>
-              <h3 className="font-editorial text-xl font-semibold">Backend Technologies</h3>
+              <div>
+                <h3 className="font-editorial text-xl font-semibold">GitHub Activity</h3>
+                <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                  @{githubData?.username || profileConfig.githubUsername || "AMRUTACHARI"}
+                </p>
+              </div>
             </div>
-            <span className="font-mono text-xs text-[var(--text-secondary)]">APIs &amp; Data</span>
+            <a
+              href={githubData?.profileUrl || profileConfig.socials.github.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1 font-mono text-[11px] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-orange)]"
+            >
+              <span>View Profile</span>
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {bentoTechGroups.backend.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1 font-mono text-xs text-[var(--text-primary)] transition-transform duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]"
+
+          {!githubData ? (
+            <p className="py-4 font-mono text-xs text-[var(--text-secondary)]">
+              Loading GitHub activity...
+            </p>
+          ) : !githubData.available ? (
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
+              <p className="text-sm font-medium text-[var(--text-primary)]">
+                Public repositories and project source code are available directly on GitHub.
+              </p>
+              <a
+                href={githubData.profileUrl || profileConfig.socials.github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-button)] px-4 py-2 text-xs font-semibold text-[var(--bg-primary)] transition-colors hover:bg-[var(--accent-orange)] hover:text-[#141819]"
               >
-                {tech}
-              </span>
-            ))}
-          </div>
+                <span>Open @AMRUTACHARI on GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
+                  <p className="font-mono text-[11px] text-[var(--text-secondary)]">Public Repos</p>
+                  <p className="mt-1 font-editorial text-2xl font-semibold">
+                    {githubData.publicRepos ?? 0}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
+                  <p className="font-mono text-[11px] text-[var(--text-secondary)]">Recent Events</p>
+                  <p className="mt-1 font-editorial text-2xl font-semibold">
+                    {githubData.recentEvents ?? 0}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
+                  <p className="font-mono text-[11px] text-[var(--text-secondary)]">Followers</p>
+                  <p className="mt-1 font-editorial text-2xl font-semibold">
+                    {githubData.followers ?? 0}
+                  </p>
+                </div>
+              </div>
+
+              {githubData.repos && githubData.repos.length > 0 && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {githubData.repos.map((repo) => (
+                    <a
+                      key={repo.name}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/70 px-3 py-2 text-xs transition-colors hover:border-[var(--accent-orange)]"
+                    >
+                      <span className="truncate font-mono font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-orange)]">
+                        {repo.name}
+                      </span>
+                      <span className="ml-2 shrink-0 font-mono text-[10px] text-[var(--text-secondary)]">
+                        {repo.language || "Code"}
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </motion.div>
 
-        {/* 3. AI & Machine Learning */}
+        {/* 2. Education & Location */}
         <motion.div
-          {...cardMotion(0.1)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-4"
+          {...cardMotion(0.08)}
+          className="flex flex-col justify-between gap-4 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-5"
         >
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-orange)]">
-              <Cpu className="h-4 w-4" />
-            </span>
-            <h3 className="font-editorial text-xl font-semibold">AI &amp; Machine Learning</h3>
-          </div>
-          <p className="mb-4 text-sm text-[var(--text-secondary)]">
-            Building intuitive user interfaces around applied ML models and agent pipelines.
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {bentoTechGroups.aiMl.map((item) => (
-              <span
-                key={item}
-                className="rounded-full bg-[var(--bg-secondary)] px-2.5 py-1 font-mono text-[11px] text-[var(--text-primary)]"
-              >
-                {item}
+          <div>
+            <div className="mb-3 flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-orange)]">
+                <GraduationCap className="h-4 w-4" />
               </span>
-            ))}
+              <h3 className="font-editorial text-xl font-semibold">Education</h3>
+            </div>
+            <p className="font-semibold text-[var(--text-primary)]">{profileConfig.education}</p>
+            <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+              Studying computer science fundamentals, databases, algorithms, and software design in{" "}
+              {profileConfig.location}.
+            </p>
           </div>
-        </motion.div>
 
-        {/* 4. Development Tools */}
-        <motion.div
-          {...cardMotion(0.14)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-4"
-        >
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
-              <Wrench className="h-4 w-4" />
+          <div className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-4 py-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
+              <MapPin className="h-3.5 w-3.5 text-[var(--accent-orange)]" />
+              {profileConfig.location}
             </span>
-            <h3 className="font-editorial text-xl font-semibold">Development Tools</h3>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {bentoTechGroups.tools.map((tool) => (
-              <span
-                key={tool}
-                className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 py-1 font-mono text-xs text-[var(--text-primary)]"
-              >
-                {tool}
-              </span>
-            ))}
+            <span className="font-mono text-xs text-[var(--text-secondary)]">{indiaTime}</span>
           </div>
         </motion.div>
 
-        {/* 5. Education */}
+        {/* 3. Currently Learning */}
         <motion.div
-          {...cardMotion(0.18)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-4"
-        >
-          <div className="mb-3 flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-orange)]">
-              <GraduationCap className="h-4 w-4" />
-            </span>
-            <h3 className="font-editorial text-xl font-semibold">Education</h3>
-          </div>
-          <p className="font-semibold text-[var(--text-primary)]">{profileConfig.education}</p>
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-            Studying computer science fundamentals, databases, algorithms, and software design in{" "}
-            {profileConfig.location}.
-          </p>
-        </motion.div>
-
-        {/* 6. Currently Learning */}
-        <motion.div
-          {...cardMotion(0.22)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-4"
+          {...cardMotion(0.12)}
+          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-5"
         >
           <div className="mb-3 flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
@@ -235,82 +221,10 @@ export function BentoExpertiseSection() {
           </ul>
         </motion.div>
 
-        {/* 7. GitHub Contribution Activity (Real API or explicit config prompt) */}
+        {/* 4. Languages */}
         <motion.div
-          {...cardMotion(0.26)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-5"
-        >
-          <div className="mb-3 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
-                <Github className="h-4 w-4" />
-              </span>
-              <h3 className="font-editorial text-xl font-semibold">GitHub Activity</h3>
-            </div>
-            <span className="font-mono text-[11px] text-[var(--text-secondary)]">Live API</span>
-          </div>
-
-          {!githubData || !githubData.configured ? (
-            <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4">
-              <p className="text-sm font-medium text-[var(--text-primary)]">
-                GitHub username not configured yet
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Set <code className="font-mono text-[var(--accent-orange)]">NEXT_PUBLIC_GITHUB_USERNAME</code> in{" "}
-                <code className="font-mono">.env.local</code> or <code className="font-mono">src/data/profile.ts</code> to fetch real public repositories and recent activity via the GitHub API.
-              </p>
-            </div>
-          ) : githubData.error ? (
-            <p className="text-sm text-[var(--text-secondary)]">{githubData.error}</p>
-          ) : (
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
-                <p className="font-mono text-[11px] text-[var(--text-secondary)]">Public Repos</p>
-                <p className="mt-1 font-editorial text-2xl font-semibold">
-                  {githubData.publicRepos ?? 0}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
-                <p className="font-mono text-[11px] text-[var(--text-secondary)]">Recent Events</p>
-                <p className="mt-1 font-editorial text-2xl font-semibold">
-                  {githubData.recentEvents ?? 0}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--bg-secondary)] p-3">
-                <p className="font-mono text-[11px] text-[var(--text-secondary)]">Followers</p>
-                <p className="mt-1 font-editorial text-2xl font-semibold">
-                  {githubData.followers ?? 0}
-                </p>
-              </div>
-            </div>
-          )}
-        </motion.div>
-
-        {/* 8. Location */}
-        <motion.div
-          {...cardMotion(0.3)}
-          className="flex flex-col justify-between rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-3"
-        >
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-orange)]">
-              <MapPin className="h-4 w-4" />
-            </span>
-            <h3 className="font-editorial text-xl font-semibold">Location</h3>
-          </div>
-          <div className="mt-4">
-            <p className="text-lg font-semibold text-[var(--text-primary)]">
-              {profileConfig.location}
-            </p>
-            <p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-              Local time: {indiaTime}
-            </p>
-          </div>
-        </motion.div>
-
-        {/* 9. Languages */}
-        <motion.div
-          {...cardMotion(0.34)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-5"
+          {...cardMotion(0.16)}
+          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-7"
         >
           <div className="mb-3 flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]">
@@ -333,10 +247,10 @@ export function BentoExpertiseSection() {
           </div>
         </motion.div>
 
-        {/* 10. Development Workflow */}
+        {/* 5. Development Workflow */}
         <motion.div
-          {...cardMotion(0.38)}
-          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-7"
+          {...cardMotion(0.2)}
+          className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--accent-orange)]/70 md:col-span-12"
         >
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5">

@@ -44,6 +44,33 @@ export function SelectedProjectsSection() {
     if (reducedMotion || !sectionRef.current || viewMode !== "showcase") return;
 
     const ctx = gsap.context(() => {
+      // Reassemble "Selected Works" title tokens smoothly from scroll scatter
+      const worksTokens = gsap.utils.toArray<HTMLElement>("[data-works-token]");
+      const initialOffsets = [
+        { x: -18, y: -34, rotate: -7 },
+        { x: 18, y: -26, rotate: 6 },
+      ];
+      worksTokens.forEach((token, idx) => {
+        const cfg = initialOffsets[idx % initialOffsets.length];
+        gsap.fromTo(
+          token,
+          { x: cfg.x, y: cfg.y, rotate: cfg.rotate, opacity: 0.2 },
+          {
+            x: 0,
+            y: 0,
+            rotate: 0,
+            opacity: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: token,
+              start: "top 92%",
+              end: "top 44%",
+              scrub: 0.65,
+            },
+          }
+        );
+      });
+
       const mm = gsap.matchMedia();
 
       mm.add("(min-width: 768px)", () => {
@@ -147,7 +174,12 @@ export function SelectedProjectsSection() {
               </span>
             </div>
             <h2 className="text-section font-editorial font-semibold text-[var(--text-primary)]">
-              Selected Works
+              <span data-works-token className="inline-block will-change-transform">
+                Selected
+              </span>{" "}
+              <span data-works-token className="inline-block will-change-transform">
+                Works
+              </span>
             </h2>
             <p className="mt-3 text-base text-[var(--text-secondary)] sm:text-lg">
               A collection of digital products I&apos;ve designed, developed and continue to
@@ -207,11 +239,12 @@ export function SelectedProjectsSection() {
             {projectsData.map((project, index) => (
               <div
                 key={project.slug}
+                id={`project-card-${project.slug}`}
                 ref={(el) => {
                   cardsRef.current[index] = el;
                 }}
                 style={{ top: `${86 + index * 16}px` }}
-                className="md:sticky"
+                className="scroll-mt-24 md:sticky"
               >
                 <ProjectCard
                   project={project}
